@@ -943,20 +943,26 @@ var countLine = document.getElementById("countLine");
   sel.innerHTML = html;
 })();
 
+/* Um perfume passa nos filtros atuais? readyOn diz se o filtro
+   "Pronta entrega" entra na conta: na grade ele vale só quando o
+   botão está ligado; na contagem do botão ele entra sempre, para o
+   número mostrar quantos perfumes a pronta entrega combinam com o
+   gênero, a marca e a busca atuais. */
+function matchesFilters(p, readyOn){
+  if(state.g !== "all" && p.g !== state.g) return false;
+  if(state.brand !== "all" && p.brand !== state.brand) return false;
+  /* Filtro "Pronta entrega": soma-se aos demais (gênero, marca,
+     busca e ordenação continuam valendo ao mesmo tempo). */
+  if(readyOn && !isReady(p)) return false;
+  if(state.q){
+    var hay = norm(fullName(p) + " " + p.notes.join(" ") + " " + GENDER[p.g] + " " + p.tags.map(function(t){return t[0];}).join(" "));
+    var terms = norm(state.q).split(/\s+/).filter(Boolean);
+    for(var i=0;i<terms.length;i++){ if(hay.indexOf(terms[i]) === -1) return false; }
+  }
+  return true;
+}
 function filtered(){
-  var list = PRODUCTS.filter(function(p){
-    if(state.g !== "all" && p.g !== state.g) return false;
-    if(state.brand !== "all" && p.brand !== state.brand) return false;
-    /* Filtro "Pronta entrega": soma-se aos demais (gênero, marca,
-       busca e ordenação continuam valendo ao mesmo tempo). */
-    if(state.ready && !isReady(p)) return false;
-    if(state.q){
-      var hay = norm(fullName(p) + " " + p.notes.join(" ") + " " + GENDER[p.g] + " " + p.tags.map(function(t){return t[0];}).join(" "));
-      var terms = norm(state.q).split(/\s+/).filter(Boolean);
-      for(var i=0;i<terms.length;i++){ if(hay.indexOf(terms[i]) === -1) return false; }
-    }
-    return true;
-  });
+  var list = PRODUCTS.filter(function(p){ return matchesFilters(p, state.ready); });
   if(state.sort === "az") list.sort(function(a,b){ return fullName(a).localeCompare(fullName(b), "pt-BR"); });
   if(state.sort === "menor") list.sort(function(a,b){ return a.price - b.price; });
   if(state.sort === "maior") list.sort(function(a,b){ return b.price - a.price; });
@@ -1025,11 +1031,16 @@ function paint(){
     grid.innerHTML = visible.map(cardHTML).join("");
   }
   emptyEl.style.display = currentList.length ? "none" : "block";
-  /* Botão "✓ Pronta entrega": a quantidade vem dos perfumes marcados
-     na leitura do Supabase (pronta_entrega verdadeira); antes da
-     leitura — ou se ela falhar — mostra 0, como os selos. */
+  /* Botão "✓ Pronta entrega": a quantidade acompanha os outros
+     filtros ativos (gênero, marca e busca) — é quantos perfumes a
+     pronta entrega o filtro mostraria com os filtros atuais; sem
+     nenhum outro filtro, é o total marcado. Antes da leitura do
+     Supabase — ou se ela falhar — mostra 0, como os selos. O total
+     geral (readyTotal) continua servindo só para a mensagem de
+     grade vazia distinguir "nenhum marcado" de "nenhum aqui". */
   var readyTotal = PRODUCTS.filter(isReady).length;
-  document.getElementById("readyCount").textContent = readyTotal;
+  var readyShown = PRODUCTS.filter(function(p){ return matchesFilters(p, true); }).length;
+  document.getElementById("readyCount").textContent = readyShown;
   document.getElementById("readyPill").setAttribute("aria-pressed", state.ready ? "true" : "false");
   if(!currentList.length){
     var emptyTitle = document.getElementById("emptyTitle");
