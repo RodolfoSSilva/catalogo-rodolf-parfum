@@ -176,6 +176,28 @@
   }
   @media (max-width:420px){ .badge-promo{font-size:.60rem; padding:.28rem .5rem; letter-spacing:.05em} .card .badge{font-size:.60rem; padding:.28rem .5rem} }
   .f-photo .badge-promo{top:.6rem; right:.6rem; font-size:.7rem; padding:.38rem .7rem}
+  /* Selo "Pronta entrega": dourado premium, na parte de baixo da foto
+     do cartão — longe do selo de gênero (topo esquerdo) e do selo de
+     promoção (topo direito), sem cobrir nenhum dos dois. */
+  .badge-ready{
+    position:absolute; left:.55rem; bottom:.55rem; z-index:2; pointer-events:none; white-space:nowrap;
+    font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    padding:.36rem .65rem; border-radius:999px;
+    background:linear-gradient(180deg,#ecd28a,#c9a24b 55%,#9a742a); color:#241a04;
+    border:1px solid rgba(36,26,4,.35);
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  @media (max-width:420px){ .badge-ready{font-size:.60rem; padding:.32rem .55rem; letter-spacing:.04em} }
+  /* Mesmo selo na ficha, logo acima da caixa de preço. */
+  .ready-badge{
+    display:flex; align-items:center; justify-content:center; gap:.45rem;
+    margin-top:1.1rem; padding:.65rem 1rem; border-radius:999px;
+    background:linear-gradient(180deg,#ecd28a,#c9a24b 55%,#9a742a); color:#241a04;
+    border:1px solid rgba(122,92,29,.55);
+    font-size:.92rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    box-shadow:0 6px 18px rgba(122,92,29,.35);
+  }
+  .ready-badge + .f-price{margin-top:.6rem}
   .card .body{padding:.85rem .9rem 1rem; display:flex; flex-direction:column; gap:.45rem; flex:1}
   .card .brand{font-size:.68rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--gold)}
   .card h3{margin:0; font-family:"Marcellus",serif; font-size:1.06rem; line-height:1.25; letter-spacing:.02em}
@@ -868,11 +890,16 @@ function isPromo(p){
   return PROMO_IDS.indexOf(p.id) !== -1;
 }
 function displayPrice(p){ return isPromo(p) ? promoOf(p) : p.price; }
+/* Pronta entrega: só existe quando a coluna pronta_entrega da tabela
+   catalogo_produtos vem verdadeira na leitura do Supabase ao abrir.
+   Sem essa leitura (ou com o campo falso/ausente), nenhum selo aparece. */
+function isReady(p){ return p.prontaEntrega === true; }
 /* Inicializa promoção/preço promocional de cada perfume a partir da
    reserva embutida acima; o Supabase sobrescreve estes campos ao abrir. */
 PRODUCTS.forEach(function(p){
   p.onPromo = PROMO_IDS.indexOf(p.id) !== -1;
   p.promoPrice = p.onPromo ? (PROMO_PRICES[p.id] !== undefined ? PROMO_PRICES[p.id] : computedPromo(p)) : null;
+  p.prontaEntrega = false;
 });
 function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function waLink(p){
@@ -922,19 +949,21 @@ function cardHTML(p){
   var notes = p.notes.map(function(n){ return '<span class="note">' + n + "</span>"; }).join("");
   var promo = isPromo(p);
   var promoBadge = promo ? '<span class="badge-promo">Promoção</span>' : '';
+  var readyBadge = isReady(p) ? '<span class="badge-ready">✓ Pronta entrega</span>' : '';
+  var ariaLabel = "Ver detalhes de " + fullName(p) + (isReady(p) ? ", pronta entrega" : "");
   var head = '<span class="photo"><img src="' + thumbOf(p) + '" alt="Perfume ' + fullName(p) + ' — frasco original em cenário premium" loading="lazy" decoding="async" />'
-    + '<span class="badge ' + (p.g === "F" ? "f" : p.g === "U" ? "u" : "") + '">' + GENDER[p.g] + "</span>" + promoBadge + "</span>"
+    + '<span class="badge ' + (p.g === "F" ? "f" : p.g === "U" ? "u" : "") + '">' + GENDER[p.g] + "</span>" + promoBadge + readyBadge + "</span>"
     + '<span class="body"><span class="brand">' + p.brand + "</span>"
     + "<h3>" + p.name + "</h3>"
     + '<span class="notes">' + notes + "</span>";
   if(promo){
-    return '<button type="button" class="card" data-open="' + p.id + '" aria-label="Ver detalhes de ' + fullName(p) + '">'
+    return '<button type="button" class="card" data-open="' + p.id + '" aria-label="' + ariaLabel + '">'
       + head
       + '<span class="price"><span class="promo"><small>Promoção · 10% OFF</small>' + fmt(promoOf(p)) + '</span><br /><span class="reg">ou <s>' + fmt(p.price) + "</s> no cartão</span></span>"
       + '<span class="go">Ver detalhes <span class="arrow">→</span></span>'
       + "</span></button>";
   }
-  return '<button type="button" class="card" data-open="' + p.id + '" aria-label="Ver detalhes de ' + fullName(p) + '">'
+  return '<button type="button" class="card" data-open="' + p.id + '" aria-label="' + ariaLabel + '">'
     + head
     + '<span class="price"><span class="promo">' + fmt(p.price) + '</span></span>'
     + '<span class="go">Ver detalhes <span class="arrow">→</span></span>'
@@ -1066,6 +1095,7 @@ function fichaHTML(p){
   } else {
     priceBox = '<div class="f-price"><small>Por apenas</small><strong>' + fmt(p.price) + '</strong></div>';
   }
+  var readyBadge = isReady(p) ? '<div class="ready-badge">✓ Pronta entrega</div>' : '';
   return '<div class="ficha"><div class="ficha-frame" style="--wm:url(\'' + thumbOf(p) + '\')">'
     + '<div class="f-brand">' + p.brand + '</div>'
     + '<div class="f-orn">' + F_ORn + "</div>"
@@ -1075,6 +1105,7 @@ function fichaHTML(p){
     + '<div class="nav-row nav-row-top"><button type="button" id="prevBtn">← Anterior</button><button type="button" id="nextBtn">Próximo →</button></div>'
     + '<div class="f-grid">'
     + '<div class="f-left"><div class="f-desc"><p>' + p.desc + "</p></div>"
+    + readyBadge
     + priceBox
     + '<ul class="f-specs">' + specs + "</ul></div>"
     + '<div class="f-right"><div class="f-photo"><img src="' + photoSrc + '"' + photoFallback + ' alt="Perfume ' + fullName(p) + ' — frasco original em cenário premium" />' + (promo ? '<span class="badge-promo">Promoção</span>' : '') + '<span class="zoom-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M11 8v6M8 11h6"/></svg>Toque para ampliar</span></div>'
@@ -1662,22 +1693,28 @@ try{
 })();
 
 /* ---------- PREÇOS DO SUPABASE ----------
-   Ao abrir, o catálogo busca preco, preco_promocao, em_promocao e
-   foto_url na tabela catalogo_produtos do projeto RODOLF PARFUM no Supabase — a
-   mesma base do app de gestão. Esses valores são a ÚNICA fonte dos
-   preços exibidos: grade, caixa de preço da ficha, selo de promoção
-   e preço na mensagem do WhatsApp saem todos de p.price / promoOf(p)
-   / isPromo(p), que esta busca atualiza. A chave abaixo é a anon key
+   Ao abrir, o catálogo busca preco, preco_promocao, em_promocao,
+   foto_url e pronta_entrega na tabela catalogo_produtos do projeto
+   RODOLF PARFUM no Supabase — a mesma base do app de gestão. Esses
+   valores são a ÚNICA fonte dos preços exibidos: grade, caixa de
+   preço da ficha, selo de promoção e preço na mensagem do WhatsApp
+   saem todos de p.price / promoOf(p) / isPromo(p), que esta busca
+   atualiza; pronta_entrega verdadeira acende o selo "Pronta entrega"
+   no cartão e na ficha (ver isReady). A chave abaixo é a anon key
    pública do projeto: por desenho do Supabase ela só permite LEITURA
    da tabela (política RLS de leitura), então pode ficar na página.
    Se a busca falhar (sem internet, Supabase fora do ar), nada muda:
-   o catálogo segue com os preços embutidos na página como reserva e
-   nunca abre vazio. */
-var SUPABASE_ENDPOINT = "https://gipuagymbfmujjzwhnll.supabase.co/rest/v1/catalogo_produtos?select=*&order=id";
+   o catálogo segue com os preços embutidos na página como reserva,
+   sem selo de pronta entrega, e nunca abre vazio. */
+var SUPABASE_ENDPOINT = "https://gipuagymbfmujjzwhnll.supabase.co/rest/v1/catalogo_produtos?select=id,preco,preco_promocao,em_promocao,foto_url,pronta_entrega&order=id";
+/* Reserva: se a leitura com pronta_entrega falhar (por exemplo, a
+   coluna ainda não existe na tabela), tenta de novo com a leitura
+   original, para preços e fotos continuarem vindo do Supabase —
+   só os selos de pronta entrega ficam de fora. */
+var SUPABASE_ENDPOINT_FALLBACK = "https://gipuagymbfmujjzwhnll.supabase.co/rest/v1/catalogo_produtos?select=*&order=id";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdpcHVhZ3ltYmZtdWpqendobmxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNjgxODksImV4cCI6MjExMDg0NDE4OX0.VBXu_EyxhNcCyl1Wx6U9mI_YnciTl7KYqNN8rWdD1w0";
-function loadPricesFromSupabase(){
-  if(typeof fetch !== "function") return;
-  fetch(SUPABASE_ENDPOINT, {
+function fetchSupabaseRows(endpoint){
+  return fetch(endpoint, {
     headers: {
       "apikey": SUPABASE_ANON_KEY,
       "Authorization": "Bearer " + SUPABASE_ANON_KEY
@@ -1685,6 +1722,12 @@ function loadPricesFromSupabase(){
   }).then(function(res){
     if(!res.ok) throw new Error("Supabase HTTP " + res.status);
     return res.json();
+  });
+}
+function loadPricesFromSupabase(){
+  if(typeof fetch !== "function") return;
+  fetchSupabaseRows(SUPABASE_ENDPOINT).catch(function(){
+    return fetchSupabaseRows(SUPABASE_ENDPOINT_FALLBACK);
   }).then(function(rows){
     if(!rows || !rows.length) return;
     var changed = false;
@@ -1702,6 +1745,14 @@ function loadPricesFromSupabase(){
         changed = true;
       } else if(row.em_promocao === "true" || row.em_promocao === "false"){
         p.onPromo = row.em_promocao === "true";
+        changed = true;
+      }
+      /* Pronta entrega marcada no app de gestão: só o valor verdadeiro
+         acende o selo; falso, ausente ou qualquer outro valor mantém
+         o perfume sem selo, como hoje. */
+      var pronta = row.pronta_entrega === true || row.pronta_entrega === "true";
+      if(p.prontaEntrega !== pronta){
+        p.prontaEntrega = pronta;
         changed = true;
       }
       if(p.onPromo){
@@ -1730,7 +1781,8 @@ function loadPricesFromSupabase(){
     if(currentId && detail.classList.contains("open")) openDetail(currentId, true);
   }).catch(function(){
     /* Sem internet ou Supabase indisponível: mantém os preços
-       embutidos na página (reserva) — o catálogo nunca abre vazio. */
+       embutidos na página (reserva) e nenhum selo de pronta
+       entrega — o catálogo nunca abre vazio. */
   });
 }
 loadPricesFromSupabase();
