@@ -49,41 +49,47 @@
   a{color:inherit}
   .serif{font-family:"Marcellus",serif; font-weight:400}
 
-  /* ---------- ENDEREÇO DO CATÁLOGO PARA COPIAR ---------- */
-  /* SEMPRE visível no topo, para todo mundo, sem depender de detecção
-     de aplicativo. A caixa com o endereço fica no HTML desde a
-     primeira pintura — não depende de JavaScript para aparecer. */
-  .wa-banner{
+  /* ---------- BOTÃO COMPARTILHAR (topo do catálogo) ---------- */
+  .share-bar{
     display:block; position:relative; z-index:50;
     background:#171207; color:#f4ecda;
     border-bottom:2px solid var(--gold);
-    padding:1.15rem 1.1rem 1.25rem; text-align:center;
+    padding:1rem 1.1rem; text-align:center;
   }
-  .wa-banner.show{display:block}
-  .wa-banner h2{
-    margin:0 0 .4rem; font-family:"Marcellus",serif; font-weight:400;
-    font-size:1.3rem; letter-spacing:.03em; color:var(--gold-hi);
-  }
-  .wa-banner p{margin:.3rem auto; max-width:560px; line-height:1.55; font-size:.95rem; color:#e3d7ba}
-  .wa-banner .wa-urlbox{
-    margin:.95rem auto 0; max-width:560px; text-align:left;
-    background:rgba(0,0,0,.38); border:1px solid rgba(201,162,75,.45);
-    border-radius:.8rem; padding:.8rem .9rem .9rem;
-  }
-  .wa-banner .wa-urlbox[hidden]{display:none}
-  .wa-banner .wa-urlbox p{margin:0 0 .55rem; font-size:.88rem; color:#e3d7ba}
-  .wa-urlrow{display:flex; gap:.5rem}
-  .wa-urlrow input{
-    flex:1; min-width:0; background:#0b0906; color:#f4ecda;
-    border:1px solid rgba(201,162,75,.4); border-radius:.6rem;
-    padding:.6rem .7rem; font-size:.8rem; min-height:2.75rem;
-  }
-  .wa-urlrow button{
-    flex:none; border:none; border-radius:.6rem; cursor:pointer;
+  .share-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+    border:1px solid rgba(236,210,138,.65); border-radius:999px; cursor:pointer;
     background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
-    color:#241a04; font-weight:800; font-size:.88rem; padding:.6rem 1rem; min-height:2.75rem;
+    color:#241a04; font-weight:800; font-size:1rem; letter-spacing:.02em;
+    padding:.85rem 2.2rem; min-height:3.4rem; min-width:min(320px,86vw);
+    box-shadow:0 10px 28px rgba(0,0,0,.35);
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
   }
-  .wa-banner .wa-copied{margin:.55rem 0 0; font-size:.85rem; font-weight:700; color:#9fe6b8}
+  .share-btn:active{transform:scale(.98)}
+  .share-btn svg{width:20px; height:20px; flex:none}
+  /* Mesmo botão, compacto, na barra da ficha do perfume — é ele que
+     compartilha o link do perfume aberto (#perfume-N). */
+  .share-btn-detail{
+    min-width:0; min-height:2.75rem; padding:.55rem 1.05rem; font-size:.9rem;
+    box-shadow:none; margin-left:auto;
+  }
+  .share-btn-detail svg{width:17px; height:17px}
+  .detail .detail-top .dt-brand{margin-left:.2rem}
+  @media (max-width:640px){
+    .detail-top .dt-brand{display:none}
+    .detail-top .back-btn{white-space:nowrap; padding:.55rem .8rem; font-size:.85rem}
+    .share-btn-detail{white-space:nowrap; padding:.55rem .85rem}
+  }
+  .share-toast{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 1.1rem);
+    z-index:95; margin:0; white-space:nowrap;
+    background:#171207; color:#f4ecda; border:1px solid var(--gold);
+    border-radius:999px; padding:.7rem 1.4rem;
+    font-size:.92rem; font-weight:800; letter-spacing:.02em;
+    box-shadow:0 14px 36px rgba(0,0,0,.5);
+  }
+  .share-toast[hidden]{display:none}
 
   /* ---------- HERO ---------- */
   .hero{position:relative; overflow:hidden; border-bottom:1px solid var(--line); background:radial-gradient(120% 90% at 50% 0%, #241b0c 0%, #0b0906 55%, #060504 100%)}
@@ -517,21 +523,15 @@
 </head>
 <body>
 
-<!-- ENDEREÇO DO CATÁLOGO — SEMPRE visível no topo, para todo
-     mundo, sem depender de detecção de aplicativo. A caixa com o
-     endereço já vem visível no HTML; o script no fim da página só
-     liga a ação do botão "Copiar link". -->
-<div class="wa-banner show" id="waBanner" role="note">
-  <h2>Abra no navegador</h2>
-  <div class="wa-urlbox" id="waUrlBox">
-    <p>Endereço do catálogo — copie e cole no seu navegador:</p>
-    <div class="wa-urlrow">
-      <input type="text" id="waUrlText" readonly value="https://rodolfossilva.github.io/catalogo-rodolf-parfum/" aria-label="Endereço do catálogo para copiar" />
-      <button type="button" id="waCopyBtn">Copiar link</button>
-    </div>
-    <p class="wa-copied" id="waCopied" hidden>Endereço copiado — agora é só colar no seu navegador.</p>
-  </div>
+<!-- COMPARTILHAR — botão sempre visível no topo. Abre a tela de
+     compartilhamento do celular; sem ela, copia o link do catálogo. -->
+<div class="share-bar">
+  <button type="button" class="share-btn" id="shareBtn" aria-label="Compartilhar o catálogo RODOLF PARFUM">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+    Compartilhar
+  </button>
 </div>
+<p class="share-toast" id="shareToast" hidden role="status" aria-live="polite">Link copiado</p>
 
 <header class="hero">
   <div class="hero-inner">
@@ -719,6 +719,10 @@
   <div class="detail-wm" aria-hidden="true"><img id="detailWmImg" alt="" /></div>
   <div class="detail-top">
     <button class="back-btn" id="backBtn" type="button">← Voltar ao catálogo</button>
+    <button type="button" class="share-btn share-btn-detail" id="shareDetailBtn" aria-label="Compartilhar este perfume">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+      Compartilhar
+    </button>
     <span class="dt-brand">RODOLF PARFUM</span>
   </div>
   <div class="detail-in" id="detailIn"></div>
@@ -1598,18 +1602,17 @@ try{
   });
 })();
 
-/* ---------- ENDEREÇO DO CATÁLOGO PARA COPIAR (sempre visível) ----------
-   A caixa no topo aparece para TODO mundo, direto no HTML — sem
-   nenhuma detecção de aplicativo. O usuário copia o endereço e
-   cola no navegador dele. O endereço inclui o #perfume-N quando
-   um perfume está aberto, para abrir o mesmo perfume. */
+/* ---------- COMPARTILHAR O CATÁLOGO ----------
+   Botão no topo (e o mesmo botão, compacto, na barra da ficha):
+   abre a tela de compartilhamento do celular (navigator.share)
+   com o endereço público do catálogo. Com um perfume aberto, o
+   link leva o #perfume-N daquele perfume. Sem compartilhamento
+   nativo (ex.: computador), copia o link e avisa "Link copiado". */
 (function(){
   var PUBLIC_URL = "https://rodolfossilva.github.io/catalogo-rodolf-parfum/";
-  var banner = document.getElementById("waBanner");
-  if(banner) banner.classList.add("show");
-  var urlText = document.getElementById("waUrlText");
-  var copyBtn = document.getElementById("waCopyBtn");
-  var copiedMsg = document.getElementById("waCopied");
+  var SHARE_TITLE = "Catálogo RODOLF PARFUM — Perfumaria Árabe";
+  var toast = document.getElementById("shareToast");
+  var toastTimer = null;
   function publicUrl(){
     /* O #perfume-N vem do estado interno da página (currentId, a
        variável global que openDetail mantém), nunca do endereço
@@ -1621,31 +1624,48 @@ try{
     }
     return PUBLIC_URL + frag;
   }
-  function syncUrl(){ if(urlText) urlText.value = publicUrl(); }
-  if(copyBtn && urlText){
-    copyBtn.addEventListener("click", function(){
-      var done = function(){ if(copiedMsg) copiedMsg.hidden = false; };
-      urlText.focus();
-      urlText.select();
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(urlText.value).then(done, function(){
-          try{ document.execCommand("copy"); }catch(e){}
-          done();
-        });
-      }else{
-        try{ document.execCommand("copy"); }catch(e){}
-        done();
-      }
-    });
-    urlText.addEventListener("focus", function(){ urlText.select(); });
+  function showCopied(){
+    if(!toast) return;
+    toast.hidden = false;
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.hidden = true; }, 2600);
   }
-  /* Mantém o endereço da caixa acompanhando o perfume aberto
-     (openDetail usa pushState, que não dispara hashchange — daí a
-     checagem leve periódica). */
-  window.addEventListener("hashchange", syncUrl);
-  window.addEventListener("popstate", syncUrl);
-  setInterval(syncUrl, 800);
-  syncUrl();
+  function copyLink(url){
+    var legacyCopy = function(){
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      ta.remove();
+      showCopied();
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(showCopied, legacyCopy);
+    }else{
+      legacyCopy();
+    }
+  }
+  function shareCatalog(){
+    var data = { title: SHARE_TITLE, url: publicUrl() };
+    if(navigator.share && (!navigator.canShare || navigator.canShare(data))){
+      navigator.share(data).catch(function(err){
+        /* Cancelar a tela de compartilhamento não copia nada;
+           qualquer outra falha cai para copiar o link. */
+        if(err && err.name === "AbortError") return;
+        copyLink(data.url);
+      });
+    }else{
+      copyLink(data.url);
+    }
+  }
+  ["shareBtn", "shareDetailBtn"].forEach(function(id){
+    var btn = document.getElementById(id);
+    if(btn) btn.addEventListener("click", shareCatalog);
+  });
 })();
 
 /* ---------- PREÇOS DO SUPABASE ----------
