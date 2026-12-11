@@ -520,21 +520,63 @@
   .admin-list{margin-top:1.1rem; display:grid; grid-template-columns:1fr; gap:.5rem}
   @media (min-width:760px){ .admin-list{grid-template-columns:1fr 1fr} }
   .admin-row{
-    display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
-    background:var(--card); border:1px solid var(--line-soft); border-radius:.8rem; padding:.6rem .75rem;
+    background:var(--card); border:1px solid var(--line-soft); border-radius:.8rem; padding:.75rem;
   }
-  .admin-row .a-name{flex:1; min-width:170px}
+  .admin-row .a-head{display:flex; align-items:center; gap:.7rem}
+  .admin-row .a-name{flex:1; min-width:0}
   .admin-row .a-name b{display:block; font-size:.92rem; line-height:1.3}
   .admin-row .a-name span{font-size:.75rem; color:var(--ink-faint); font-weight:700; letter-spacing:.06em; text-transform:uppercase}
-  .admin-row .a-promo{font-size:.78rem; color:var(--gold); font-weight:800; white-space:nowrap}
-  .admin-row .a-field{display:flex; align-items:center; gap:.35rem}
-  .admin-row .a-field span{font-weight:800; color:var(--ink-dim); font-size:.9rem}
-  .admin-row input{
-    width:110px; padding:.55rem .6rem; border-radius:.6rem; min-height:2.75rem;
-    border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:1rem; font-weight:700; outline:none;
+  /* Liga/desliga da promoção: desligado fica vazado; ligado ganha o
+     mesmo vermelho do selo "Promoção" dos cartões. */
+  .admin-row .a-toggle{
+    flex:none; display:inline-flex; align-items:center; gap:.45rem; cursor:pointer;
+    border:1px solid var(--line); background:transparent; color:var(--ink-faint);
+    border-radius:999px; padding:.45rem .75rem .45rem .5rem;
+    font-weight:800; font-size:.78rem; min-height:2.75rem;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
   }
+  .admin-row .a-toggle .a-knob{
+    width:30px; height:18px; border-radius:999px; flex:none; position:relative;
+    background:var(--chip); border:1px solid var(--line);
+  }
+  .admin-row .a-toggle .a-knob::after{
+    content:""; position:absolute; top:2px; left:2px; width:12px; height:12px;
+    border-radius:50%; background:var(--ink-faint);
+    transition:transform .18s ease, background .18s ease;
+  }
+  .admin-row .a-toggle[aria-checked="true"]{
+    background:linear-gradient(180deg,#d92c2c,#a31621); color:#fff;
+    border-color:rgba(236,210,138,.65);
+  }
+  .admin-row .a-toggle[aria-checked="true"] .a-knob{background:rgba(255,255,255,.25); border-color:rgba(255,255,255,.5)}
+  .admin-row .a-toggle[aria-checked="true"] .a-knob::after{transform:translateX(12px); background:#fff}
+  @media (prefers-reduced-motion: reduce){ .admin-row .a-toggle .a-knob::after{transition:none} }
+  /* Três campos lado a lado: preço normal, desconto (%) e preço
+     promocional — digitar o percentual calcula o promocional. */
+  .admin-row .a-fields{display:grid; grid-template-columns:1.15fr .85fr 1.15fr; gap:.5rem; margin-top:.65rem}
+  .admin-row .a-field{display:block; min-width:0}
+  .admin-row .a-label{
+    display:block; font-size:.62rem; font-weight:800; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-faint); margin:0 0 .3rem .2rem;
+    white-space:nowrap;
+  }
+  .admin-row .a-field-promo .a-label,.admin-row .a-field-pct .a-label{color:var(--gold)}
+  .admin-row .a-input{display:flex; align-items:center; gap:.35rem}
+  .admin-row .a-input > span{font-weight:800; color:var(--ink-dim); font-size:.9rem; flex:none}
+  .admin-row input{
+    width:100%; min-width:0; padding:.55rem .45rem; border-radius:.6rem; min-height:2.75rem;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font-size:.98rem; font-weight:700; outline:none;
+    -moz-appearance:textfield; appearance:textfield;
+  }
+  /* Sem as setinhas do campo numérico: sobra espaço para o valor. */
+  .admin-row input::-webkit-outer-spin-button,
+  .admin-row input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .admin-row .a-field-promo input,.admin-row .a-field-pct input{border-color:rgba(201,162,75,.55)}
   .admin-row input:focus{border-color:var(--gold); box-shadow:0 0 0 3px var(--chip)}
+  /* Fora de promoção, o campo promocional fica apagado (mostrando a
+     sugestão de 10% OFF) até ligar o botão "Em promoção". */
+  .admin-row input:disabled{opacity:.45}
   .admin-login{margin-top:1rem; background:var(--card); border:1px solid var(--line-soft); border-radius:.9rem; padding:1rem 1rem 1.1rem}
   .admin-login[hidden]{display:none}
   .admin-login p.intro{margin:0; color:var(--ink-dim); font-size:.92rem; line-height:1.55}
@@ -575,7 +617,7 @@
     <h1>Catálogo Árabe</h1>
     <p class="lead">Perfumes árabes originais — femininos, masculinos e unissex. Toque em um perfume para ver a pirâmide olfativa, o perfil e pedir pelo WhatsApp.</p>
     <div class="hero-stats">
-      <span>56 perfumes</span><span>10% OFF na promoção</span><span>Parcele no cartão</span>
+      <span>56 perfumes</span><span id="promoChip">10% OFF na promoção</span><span>Parcele no cartão</span>
     </div>
     <div class="hero-cta">
       <!-- COMPARTILHAR — abre a tela de compartilhamento do celular;
@@ -635,7 +677,7 @@
     <div class="admin-head">
       <div>
         <h2>Editar preços</h2>
-        <p>Entre com o mesmo login do app de gestão para salvar o preço direto no Supabase. Depois de entrar, altere o preço de qualquer perfume abaixo — a grade, a página do perfume, o preço da promoção (10% OFF) e o pedido no WhatsApp atualizam na hora.</p>
+        <p>Entre com o mesmo login do app de gestão para salvar direto no Supabase. Depois de entrar, cada perfume tem <b>preço normal</b>, <b>desconto (%)</b> e <b>preço promocional</b>: digite o percentual e o preço promocional é calculado na hora a partir do preço normal (ex.: 10% em R$ 299,99 vira R$ 269,99) — ou digite o preço promocional direto, que o percentual acompanha. Mudar o preço normal não muda o promocional. Para colocar um perfume em promoção (ou tirar dele), use o botão <b>“Em promoção”</b>; apagar o desconto ou o preço promocional também tira da promoção. A grade, a página do perfume e o pedido no WhatsApp atualizam na hora.</p>
       </div>
     </div>
 
@@ -750,7 +792,7 @@
   <div class="foot-in">
     <h2>RODOLF PARFUM</h2>
     <p>Pedidos pelo WhatsApp <b>(11) 94579-4222</b> · Instagram <a href="https://www.instagram.com/rodolf_parfum" target="_blank" rel="noopener"><b>@rodolf_parfum</b></a></p>
-    <p>Promoção com 10% de desconto nos preços em destaque. Aceitamos as formas abaixo:</p>
+    <p id="promoFoot">Promoção com 10% de desconto nos preços em destaque. Aceitamos as formas abaixo:</p>
     <div class="pay-row"><span>Pix</span><span>Dinheiro</span><span>Cartão de crédito e débito</span><span>Link de pagamento</span></div>
     <div class="foot-links">
       <a class="btn btn-gold" href="https://wa.me/5511945794222?text=Ol%C3%A1!%20Vim%20pelo%20cat%C3%A1logo%20online%20da%20RODOLF%20PARFUM%20e%20quero%20saber%20mais.">Chamar no WhatsApp</a>
@@ -920,6 +962,12 @@ function isPromo(p){
   return PROMO_IDS.indexOf(p.id) !== -1;
 }
 function displayPrice(p){ return isPromo(p) ? promoOf(p) : p.price; }
+/* Rótulo da promoção com o desconto real: o preço promocional é
+   editável no painel, então nem sempre é exatamente 10% OFF. */
+function promoLabel(p){
+  var pct = p.price > 0 ? Math.round((1 - promoOf(p) / p.price) * 100) : 0;
+  return pct >= 1 ? "Promoção · " + pct + "% OFF" : "Promoção";
+}
 /* Pronta entrega: só existe quando a coluna pronta_entrega da tabela
    catalogo_produtos vem verdadeira na leitura do Supabase ao abrir.
    Sem essa leitura (ou com o campo falso/ausente), nenhum selo aparece. */
@@ -998,7 +1046,7 @@ function cardHTML(p){
   if(promo){
     return '<button type="button" class="card" data-open="' + p.id + '" aria-label="' + ariaLabel + '">'
       + head
-      + '<span class="price"><span class="promo"><small>Promoção · 10% OFF</small>' + fmt(promoOf(p)) + '</span><br /><span class="reg">ou <s>' + fmt(p.price) + "</s> no cartão</span></span>"
+      + '<span class="price"><span class="promo"><small>' + promoLabel(p) + '</small>' + fmt(promoOf(p)) + '</span><br /><span class="reg">ou <s>' + fmt(p.price) + "</s> no cartão</span></span>"
       + '<span class="go">Ver detalhes <span class="arrow">→</span></span>'
       + "</span></button>";
   }
@@ -1073,10 +1121,37 @@ function paint(){
   countLine.innerHTML = "Mostrando <b>" + visible.length + "</b> de " + currentList.length + " perfumes";
   loadMoreEl.hidden = shownCount >= currentList.length;
 }
+/* Topo e rodapé acompanham o desconto real: se todas as promoções
+   têm o mesmo percentual, mostram esse percentual; se variam (o
+   painel permite percentual por perfume), texto genérico. */
+function updatePromoCopy(){
+  var chip = document.getElementById("promoChip");
+  var foot = document.getElementById("promoFoot");
+  if(!chip && !foot) return;
+  var pcts = [];
+  PRODUCTS.forEach(function(p){
+    if(isPromo(p) && p.price > 0){
+      var pct = Math.round((1 - promoOf(p) / p.price) * 100);
+      if(pct >= 1 && pcts.indexOf(pct) === -1) pcts.push(pct);
+    }
+  });
+  if(chip){
+    chip.hidden = pcts.length === 0;
+    chip.textContent = pcts.length === 1 ? pcts[0] + "% OFF na promoção" : "Promoções em destaque";
+  }
+  if(foot){
+    foot.textContent = pcts.length === 0
+      ? "Aceitamos as formas abaixo:"
+      : pcts.length === 1
+        ? "Promoção com " + pcts[0] + "% de desconto nos preços em destaque. Aceitamos as formas abaixo:"
+        : "Preços promocionais nos perfumes em destaque. Aceitamos as formas abaixo:";
+  }
+}
 function render(){
   currentList = filtered();
   shownCount = PAGE_SIZE;
   paint();
+  updatePromoCopy();
 }
 function showMore(){
   if(shownCount >= currentList.length) return;
@@ -1159,7 +1234,7 @@ function fichaHTML(p){
   var photoFallback = photoSrc !== imgOf(p) ? ' onerror="this.onerror=null;this.src=\'' + imgOf(p) + '\'"' : '';
   var priceBox;
   if(promo){
-    priceBox = '<div class="f-price"><small>Por apenas</small><strong>' + fmt(promoOf(p)) + '</strong><span>Promoção · 10% OFF</span>'
+    priceBox = '<div class="f-price"><small>Por apenas</small><strong>' + fmt(promoOf(p)) + '</strong><span>' + promoLabel(p) + '</span>'
       + '<em>ou ' + fmt(p.price) + " no cartão</em>"
       + "</div>";
   } else {
@@ -1575,49 +1650,68 @@ function savePriceToSupabase(p){
   });
 }
 
+/* Valor mostrado no campo promocional: o preço promocional atual;
+   fora de promoção (ou se ele ficou maior que o preço normal),
+   a sugestão de 10% OFF sobre o preço normal. */
+function suggestedPromo(p){
+  if(p.promoPrice !== null && p.promoPrice !== undefined && !isNaN(p.promoPrice)
+     && p.promoPrice > 0 && p.promoPrice < p.price) return p.promoPrice;
+  return computedPromo(p);
+}
+/* Percentual de desconto atual, calculado do preço normal e do
+   promocional (ex.: 299,99 → 269,99 = "10"). Vem preenchido no
+   campo Desconto; fora de promoção, mostra o da sugestão. */
+function percentOf(p){
+  if(!(p.price > 0)) return "10";
+  var pct = (1 - suggestedPromo(p) / p.price) * 100;
+  return String(Math.round(pct * 100) / 100);
+}
 function buildAdminList(){
   if(!sbAccessToken) return;
   adminList.innerHTML = PRODUCTS.map(function(p){
-    var promoTxt = isPromo(p) ? '<span class="a-promo">Promo: ' + fmt(promoOf(p)) + "</span>" : "";
-    return '<div class="admin-row"><span class="a-name"><span>' + p.brand + "</span><b>" + p.name + '</b></span>'
-      + '<span class="a-field"><span>R$</span><input type="number" inputmode="decimal" step="0.01" min="0" '
-      + 'value="' + p.price.toFixed(2) + '" data-admin-price="' + p.id + '" aria-label="Preço de ' + fullName(p) + '" /></span>'
-      + promoTxt + "</div>";
+    var on = isPromo(p);
+    return '<div class="admin-row"><div class="a-head"><span class="a-name"><span>' + p.brand + "</span><b>" + p.name + '</b></span>'
+      + '<button type="button" class="a-toggle" role="switch" aria-checked="' + on + '" data-admin-promo-toggle="' + p.id + '" aria-label="Em promoção: ' + fullName(p) + '"><span class="a-knob" aria-hidden="true"></span>Em promoção</button></div>'
+      + '<div class="a-fields">'
+      + '<label class="a-field"><span class="a-label">Preço normal</span><span class="a-input"><span>R$</span>'
+      + '<input type="number" inputmode="decimal" step="0.01" min="0" value="' + p.price.toFixed(2) + '" data-admin-price="' + p.id + '" aria-label="Preço normal de ' + fullName(p) + '" /></span></label>'
+      + '<label class="a-field a-field-pct"><span class="a-label">Desconto</span><span class="a-input">'
+      + '<input type="number" inputmode="decimal" step="0.1" min="0" max="99" value="' + percentOf(p) + '" data-admin-promo-percent="' + p.id + '" aria-label="Percentual de desconto de ' + fullName(p) + '"' + (on ? "" : " disabled") + ' /><span>%</span></span></label>'
+      + '<label class="a-field a-field-promo"><span class="a-label">Promocional</span><span class="a-input"><span>R$</span>'
+      + '<input type="number" inputmode="decimal" step="0.01" min="0" value="' + suggestedPromo(p).toFixed(2) + '" data-admin-promo-price="' + p.id + '" aria-label="Preço promocional de ' + fullName(p) + '"' + (on ? "" : " disabled") + ' /></span></label>'
+      + "</div></div>";
   }).join("");
 }
-adminList.addEventListener("change", function(e){
-  var inp = e.target.closest ? e.target.closest("[data-admin-price]") : null;
-  if(!inp) return;
-  if(!sbAccessToken){
-    /* Sem o token do login guardado, nem tenta o PATCH: avisa e
-       volta a mostrar o formulário de login. */
-    showSaveStatus("err", "Faça login novamente para salvar");
-    updateAdminAuthUI();
-    return;
+function adminAuthOk(){
+  if(sbAccessToken) return true;
+  /* Sem o token do login guardado, nem tenta o PATCH: avisa e
+     volta a mostrar o formulário de login. */
+  showSaveStatus("err", "Faça login novamente para salvar");
+  updateAdminAuthUI();
+  return false;
+}
+/* Atualiza a tela na hora e salva no Supabase (preco, preco_promocao
+   e em_promocao juntos, via savePriceToSupabase). focusSel devolve o
+   foco ao botão "Em promoção" depois de remontar a lista. */
+function persistAdminChange(p, okMsg, focusSel){
+  function refresh(){
+    buildAdminList();
+    render();
+    if(currentId === p.id && detail.classList.contains("open")) openDetail(p.id, true);
+    if(focusSel){
+      var el = adminList.querySelector(focusSel);
+      if(el) el.focus({ preventScroll:true });
+    }
   }
-  var id = parseInt(inp.getAttribute("data-admin-price"), 10);
-  var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
-  var v = parseFloat(String(inp.value).replace(",", "."));
-  if(!p || isNaN(v) || v <= 0){ inp.value = p ? p.price.toFixed(2) : ""; return; }
-  p.price = Math.round(v * 100) / 100;
-  /* Se o perfume está em promoção, o preço promocional acompanha
-     o novo preço normal (10% OFF). */
-  if(isPromo(p)) p.promoPrice = computedPromo(p);
-  inp.value = p.price.toFixed(2);
-  buildAdminList();
-  render();
-  if(currentId === id && detail.classList.contains("open")) openDetail(id, true);
-  /* Salva direto na tabela do Supabase com o login do dono. */
+  refresh();
   showSaveStatus("busy", "Salvando no Supabase…");
   savePriceToSupabase(p).then(function(){
-    /* O preço salvo vira a nova base desta sessão. */
+    /* O que foi salvo vira a nova base desta sessão. */
     originalPrices[p.id] = p.price;
     originalPromoPrices[p.id] = p.promoPrice;
     originalOnPromo[p.id] = p.onPromo;
-    showSaveStatus("ok", "Preço salvo no Supabase");
-    buildAdminList();
-    render();
-    if(currentId === id && detail.classList.contains("open")) openDetail(id, true);
+    showSaveStatus("ok", okMsg);
+    refresh();
   }).catch(function(err){
     if(err && err.message === "not-logged"){
       /* O token do login não estava guardado na hora de salvar:
@@ -1629,7 +1723,103 @@ adminList.addEventListener("change", function(e){
     var reason = (err && err.message) ? err.message : "";
     showSaveStatus("err", "Não foi possível salvar no Supabase" + (reason ? (": " + reason) : "") + ". A alteração ficou só nesta tela — você pode usar “Baixar preços atualizados” como alternativa.");
   });
+}
+adminList.addEventListener("change", function(e){
+  var priceInp = e.target.closest ? e.target.closest("[data-admin-price]") : null;
+  var promoInp = e.target.closest ? e.target.closest("[data-admin-promo-price]") : null;
+  var pctInp = e.target.closest ? e.target.closest("[data-admin-promo-percent]") : null;
+  if(!priceInp && !promoInp && !pctInp) return;
+  if(!adminAuthOk()) return;
+  if(priceInp){
+    var id = parseInt(priceInp.getAttribute("data-admin-price"), 10);
+    var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
+    var v = parseFloat(String(priceInp.value).replace(",", "."));
+    if(!p || isNaN(v) || v <= 0){ priceInp.value = p ? p.price.toFixed(2) : ""; return; }
+    v = Math.round(v * 100) / 100;
+    if(isPromo(p) && v <= promoOf(p)){
+      priceInp.value = p.price.toFixed(2);
+      showSaveStatus("err", "O preço normal precisa ser maior que o promocional (" + fmt(promoOf(p)) + "). Ajuste o preço promocional primeiro.");
+      return;
+    }
+    /* Preço normal e promocional são campos separados: mudar o
+       normal NÃO mexe no promocional. */
+    p.price = v;
+    persistAdminChange(p, "Preço normal salvo no Supabase");
+    return;
+  }
+  if(pctInp){
+    /* Digitar o percentual calcula o preço promocional a partir
+       do preço normal: 10% em R$ 299,99 → R$ 269,99. */
+    var pctId = parseInt(pctInp.getAttribute("data-admin-promo-percent"), 10);
+    var xp = PRODUCTS.filter(function(x){ return x.id === pctId; })[0];
+    if(!xp) return;
+    if(String(pctInp.value).trim() === ""){
+      /* Apagar o desconto tira o perfume da promoção. */
+      xp.onPromo = false;
+      xp.promoPrice = null;
+      persistAdminChange(xp, "Promoção removida e salva no Supabase");
+      return;
+    }
+    var pct = parseFloat(String(pctInp.value).replace(",", "."));
+    if(isNaN(pct) || pct <= 0 || pct >= 100){
+      pctInp.value = percentOf(xp);
+      showSaveStatus("err", "Digite um desconto maior que 0% e menor que 100%.");
+      return;
+    }
+    var calculated = Math.round(xp.price * (1 - pct / 100) * 100) / 100;
+    if(calculated <= 0 || calculated >= xp.price){
+      pctInp.value = percentOf(xp);
+      showSaveStatus("err", "Esse desconto não gera um preço promocional menor que o preço normal (" + fmt(xp.price) + ").");
+      return;
+    }
+    xp.promoPrice = calculated;
+    xp.onPromo = true;
+    persistAdminChange(xp, "Desconto de " + String(pct).replace(".", ",") + "% salvo no Supabase — preço promocional: " + fmt(calculated));
+    return;
+  }
+  var promoId = parseInt(promoInp.getAttribute("data-admin-promo-price"), 10);
+  var pp = PRODUCTS.filter(function(x){ return x.id === promoId; })[0];
+  if(!pp) return;
+  if(String(promoInp.value).trim() === ""){
+    /* Apagar o campo promocional tira o perfume da promoção. */
+    pp.onPromo = false;
+    pp.promoPrice = null;
+    persistAdminChange(pp, "Promoção removida e salva no Supabase");
+    return;
+  }
+  var pv = parseFloat(String(promoInp.value).replace(",", "."));
+  if(isNaN(pv) || pv <= 0){ promoInp.value = suggestedPromo(pp).toFixed(2); return; }
+  pv = Math.round(pv * 100) / 100;
+  if(pv >= pp.price){
+    promoInp.value = suggestedPromo(pp).toFixed(2);
+    showSaveStatus("err", "O preço promocional precisa ser menor que o preço normal (" + fmt(pp.price) + ").");
+    return;
+  }
+  pp.promoPrice = pv;
+  pp.onPromo = true;
+  persistAdminChange(pp, "Preço promocional salvo no Supabase");
 });
+/* Botão "Em promoção": liga/desliga a promoção do perfume e salva.
+   Ao ligar, entra o valor do campo promocional (a sugestão de
+   10% OFF, ou o último preço promocional usado nesta sessão). */
+adminList.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-admin-promo-toggle]") : null;
+  if(!btn) return;
+  if(!adminAuthOk()) return;
+  var id = parseInt(btn.getAttribute("data-admin-promo-toggle"), 10);
+  var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
+  if(!p) return;
+  var focusSel = '[data-admin-promo-toggle="' + id + '"]';
+  if(isPromo(p)){
+    p.onPromo = false;
+    persistAdminChange(p, "Promoção desligada e salva no Supabase", focusSel);
+  } else {
+    p.promoPrice = suggestedPromo(p);
+    p.onPromo = true;
+    persistAdminChange(p, "Promoção ligada e salva no Supabase — confira o preço promocional no campo dele.", focusSel);
+  }
+});
+
 function enableAdmin(){
   if(adminMode) return;
   adminMode = true;
