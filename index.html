@@ -134,6 +134,16 @@
   }
   .pill[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 60%,var(--gold-lo)); color:#241a04; border-color:transparent}
   .pill .n{opacity:.75; font-weight:700; font-size:.8em; margin-left:.3rem}
+  /* Filtro "Pronta entrega": mesmo verde do selo dos cartões
+     (#0cb37e → #047857) para o cliente reconhecer. Desligado, fica
+     verde vazado; ligado, preenche com o verde do selo e texto
+     branco — como os outros filtros, que preenchem ao selecionar. */
+  .pill-ready{background:rgba(12,179,126,.16); border-color:rgba(12,179,126,.65); color:#2fd69b}
+  .pill-ready[aria-pressed="true"]{
+    background:linear-gradient(180deg,#0cb37e,#047857); color:#fff; border-color:rgba(3,70,48,.55);
+    box-shadow:0 4px 14px rgba(4,120,87,.4); text-shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  @media (prefers-color-scheme: light){ .pill-ready{color:#047857} .pill-ready[aria-pressed="true"]{color:#fff} }
   .selects{display:flex; gap:.6rem; margin-top:.65rem; flex-wrap:wrap}
   .selects label{flex:1; min-width:150px; display:block}
   .selects label span{display:block; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 .3rem .4rem}
@@ -580,11 +590,12 @@
         <input type="search" id="search" placeholder="Buscar perfume, marca ou nota… (ex.: Yara, baunilha)" autocomplete="off" aria-label="Buscar no catálogo" />
       </div>
     </div>
-    <div class="pills" role="group" aria-label="Filtrar por gênero">
+    <div class="pills" role="group" aria-label="Filtros do catálogo">
       <button class="pill" data-g="all" aria-pressed="true">Todos<span class="n">56</span></button>
       <button class="pill" data-g="F" aria-pressed="false">Femininos<span class="n">15</span></button>
       <button class="pill" data-g="M" aria-pressed="false">Masculinos<span class="n">23</span></button>
       <button class="pill" data-g="U" aria-pressed="false">Unissex<span class="n">18</span></button>
+      <button type="button" class="pill pill-ready" id="readyPill" aria-pressed="false">✓ Pronta entrega<span class="n" id="readyCount">0</span></button>
     </div>
     <div class="selects">
       <label><span>Marca</span>
@@ -716,8 +727,8 @@
     <div id="loadSentinel" aria-hidden="true" style="height:1px"></div>
   </div>
   <div class="empty" id="empty">
-    <span class="serif">Nenhum perfume encontrado</span>
-    Tente outro nome, marca ou nota — ou limpe a busca para ver o catálogo todo.
+    <span class="serif" id="emptyTitle">Nenhum perfume encontrado</span>
+    <span id="emptyText">Tente outro nome, marca ou nota — ou limpe a busca para ver o catálogo todo.</span>
   </div>
 </main>
 
@@ -913,7 +924,7 @@ function waLink(p){
 }
 var WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.5-.6c.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>';
 
-var state = { g:"all", brand:"all", q:"", sort:"cat" };
+var state = { g:"all", brand:"all", q:"", sort:"cat", ready:false };
 var grid = document.getElementById("grid");
 var emptyEl = document.getElementById("empty");
 var countLine = document.getElementById("countLine");
@@ -936,6 +947,9 @@ function filtered(){
   var list = PRODUCTS.filter(function(p){
     if(state.g !== "all" && p.g !== state.g) return false;
     if(state.brand !== "all" && p.brand !== state.brand) return false;
+    /* Filtro "Pronta entrega": soma-se aos demais (gênero, marca,
+       busca e ordenação continuam valendo ao mesmo tempo). */
+    if(state.ready && !isReady(p)) return false;
     if(state.q){
       var hay = norm(fullName(p) + " " + p.notes.join(" ") + " " + GENDER[p.g] + " " + p.tags.map(function(t){return t[0];}).join(" "));
       var terms = norm(state.q).split(/\s+/).filter(Boolean);
@@ -1011,6 +1025,26 @@ function paint(){
     grid.innerHTML = visible.map(cardHTML).join("");
   }
   emptyEl.style.display = currentList.length ? "none" : "block";
+  /* Botão "✓ Pronta entrega": a quantidade vem dos perfumes marcados
+     na leitura do Supabase (pronta_entrega verdadeira); antes da
+     leitura — ou se ela falhar — mostra 0, como os selos. */
+  var readyTotal = PRODUCTS.filter(isReady).length;
+  document.getElementById("readyCount").textContent = readyTotal;
+  document.getElementById("readyPill").setAttribute("aria-pressed", state.ready ? "true" : "false");
+  if(!currentList.length){
+    var emptyTitle = document.getElementById("emptyTitle");
+    var emptyText = document.getElementById("emptyText");
+    if(state.ready && readyTotal === 0){
+      emptyTitle.textContent = "Nenhum perfume a pronta entrega";
+      emptyText.textContent = "Nenhum perfume está a pronta entrega no momento. Toque de novo em “✓ Pronta entrega” para ver o catálogo todo.";
+    } else if(state.ready){
+      emptyTitle.textContent = "Nenhum perfume a pronta entrega aqui";
+      emptyText.textContent = "Nenhum perfume a pronta entrega combina com os outros filtros. Ajuste a busca, o gênero ou a marca — ou toque de novo em “✓ Pronta entrega”.";
+    } else {
+      emptyTitle.textContent = "Nenhum perfume encontrado";
+      emptyText.textContent = "Tente outro nome, marca ou nota — ou limpe a busca para ver o catálogo todo.";
+    }
+  }
   countLine.innerHTML = "Mostrando <b>" + visible.length + "</b> de " + currentList.length + " perfumes";
   loadMoreEl.hidden = shownCount >= currentList.length;
 }
@@ -1044,13 +1078,19 @@ grid.addEventListener("click", function(e){
   if(btn) openDetail(parseInt(btn.getAttribute("data-open"), 10));
 });
 document.getElementById("search").addEventListener("input", function(e){ state.q = e.target.value; render(); });
-document.querySelectorAll(".pill").forEach(function(pill){
+document.querySelectorAll(".pill[data-g]").forEach(function(pill){
   pill.addEventListener("click", function(){
-    document.querySelectorAll(".pill").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    document.querySelectorAll(".pill[data-g]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
     pill.setAttribute("aria-pressed","true");
     state.g = pill.getAttribute("data-g");
     render();
   });
+});
+/* "✓ Pronta entrega" liga/desliga sem mexer nos outros filtros:
+   tocar de novo volta a grade ao normal. */
+document.getElementById("readyPill").addEventListener("click", function(){
+  state.ready = !state.ready;
+  render();
 });
 document.getElementById("brandSel").addEventListener("change", function(e){ state.brand = e.target.value; render(); });
 document.getElementById("sortSel").addEventListener("change", function(e){ state.sort = e.target.value; render(); });
