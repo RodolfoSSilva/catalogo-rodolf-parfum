@@ -275,7 +275,7 @@
   .detail{
     position:fixed; inset:0; z-index:60; background:var(--bg);
     background:color-mix(in srgb, var(--bg) 76%, var(--tone, var(--bg)) 24%);
-    overflow-y:auto; overscroll-behavior:contain; display:none;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; display:none;
     transition:background .45s ease;
   }
   .detail.open{display:block}
@@ -298,7 +298,7 @@
     font-weight:800; font-size:.9rem; cursor:pointer; min-height:2.75rem;
   }
   .detail-top .dt-brand{margin-left:auto; font-family:"Marcellus",serif; letter-spacing:.16em; color:var(--gold); font-size:.85rem}
-  .detail-in{max-width:1020px; margin:0 auto; padding:1.2rem 1rem 3rem; position:relative; z-index:1}
+  .detail-in{max-width:1020px; width:100%; min-width:0; margin:0 auto; padding:1.2rem 1rem 3rem; position:relative; z-index:1}
   .detail-grid{display:grid; grid-template-columns:1fr; gap:1.4rem}
   @media (min-width:820px){ .detail-grid{grid-template-columns:400px 1fr; gap:2.2rem} }
   .detail-photo{background:var(--photo); border-radius:1.2rem; overflow:hidden; border:1px solid var(--line-soft); aspect-ratio:17/19}
@@ -337,7 +337,7 @@
   .wa-btn svg{width:22px; height:22px}
   .nav-row{display:flex; gap:.6rem; margin-top:1.2rem}
   .nav-row button{
-    flex:1; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    flex:1; min-width:0; border:1px solid var(--line); background:var(--card); color:var(--ink);
     border-radius:.9rem; padding:.8rem .6rem; font-weight:700; font-size:.88rem; cursor:pointer; min-height:3rem;
   }
   .ficha .nav-row-top{margin-top:1rem}
@@ -345,15 +345,17 @@
     background:rgba(255,255,255,.55); border-color:var(--gold2-soft); color:var(--ink2);
     border-radius:.6rem;
   }
-  .rel-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:.85rem}
-  @media (min-width:760px){ .rel-grid{grid-template-columns:repeat(4,1fr)} }
+  .rel-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem}
+  @media (min-width:760px){ .rel-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .pyr-row .notes{min-width:0}
+  .pyr-row .note{max-width:100%; overflow-wrap:break-word}
 
   /* ---------- FICHA (página estilo catálogo impresso) ---------- */
   .ficha{
     --paper:#fbf6ec; --paper2:#f3ead6; --ink2:#3a2c14; --ink2-dim:#6d5c39;
     --gold2:#a07d2c; --gold2-soft:rgba(160,125,44,.45);
     --accent:#7c1d3e; --accent-ink:#fdf3e7;
-    max-width:1020px; margin:0 auto;
+    max-width:1020px; width:100%; min-width:0; margin:0 auto;
   }
   .ficha-frame{
     position:relative; overflow:hidden;
@@ -371,7 +373,8 @@
     background-image:var(--wm, none); background-size:cover; background-position:center 22%;
     opacity:.16; filter:saturate(1.15);
   }
-  .ficha-frame > *{position:relative; z-index:1}
+  .ficha-frame > *{position:relative; z-index:1; min-width:0; max-width:100%}
+  .f-brand,.f-name,.f-gender,.f-conc{overflow-wrap:break-word}
   .f-brand{
     text-align:center; font-family:"Marcellus",serif; letter-spacing:.42em;
     font-size:.95rem; color:var(--gold2); text-transform:uppercase; padding-left:.42em;
@@ -391,32 +394,39 @@
   }
   .f-conc::before,.f-conc::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold2-soft))}
   .f-conc::after{background:linear-gradient(90deg,var(--gold2-soft),transparent)}
-  .f-grid{display:grid; grid-template-columns:1fr; gap:1.6rem; margin-top:1.7rem}
-  @media (min-width:820px){ .f-grid{grid-template-columns:1fr 1fr; gap:2.4rem} }
+  /* minmax(0,1fr): a coluna nunca cresce além da ficha por causa do
+     conteúdo (era isso que estourava a ficha de perfume com muitas
+     notas: a linha de círculos empurrava a coluna, a foto e o preço
+     para fora da tela do celular). */
+  .f-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:1.6rem; margin-top:1.7rem}
+  @media (min-width:820px){ .f-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.4rem} }
+  .f-left,.f-right{min-width:0; max-width:100%}
   .f-desc{
     border:1px solid var(--gold2-soft); padding:1.15rem 1.2rem 1.05rem; position:relative;
     background:rgba(255,255,255,.45);
   }
   .f-desc::after{content:""; position:absolute; inset:4px; border:1px solid rgba(160,125,44,.22); pointer-events:none}
-  .f-desc p{margin:0; font-size:.97rem; line-height:1.65; color:var(--ink2); text-align:center}
+  .f-desc p{margin:0; font-size:.97rem; line-height:1.65; color:var(--ink2); text-align:center; overflow-wrap:break-word}
   .f-price{
     margin-top:1.1rem; background:var(--accent); color:var(--accent-ink);
     text-align:center; padding:1rem 1rem 1.05rem; border-radius:.25rem;
     box-shadow:inset 0 0 0 1px rgba(253,243,231,.35), inset 0 0 0 5px var(--accent), inset 0 0 0 6px rgba(253,243,231,.35);
   }
   .f-price small{display:block; font-size:.72rem; font-weight:800; letter-spacing:.3em; text-transform:uppercase; opacity:.85}
-  .f-price strong{display:block; font-family:"Marcellus",serif; font-size:2.5rem; line-height:1.1; margin:.15rem 0 .1rem}
+  .f-price{max-width:100%}
+  .f-price strong{display:block; font-family:"Marcellus",serif; font-size:2.5rem; line-height:1.1; margin:.15rem 0 .1rem; overflow-wrap:break-word}
   .f-price span{display:block; font-size:.74rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; opacity:.9}
   .f-price em{display:block; font-style:normal; font-size:.85rem; margin-top:.35rem; opacity:.85}
   .f-specs{list-style:none; margin:1.15rem 0 0; padding:0}
   .f-specs li{
-    display:flex; align-items:center; gap:.6rem; padding:.42rem 0;
+    display:flex; align-items:center; gap:.6rem; padding:.42rem 0; min-width:0; overflow-wrap:break-word;
     font-size:.86rem; color:var(--ink2); border-bottom:1px dotted rgba(160,125,44,.35);
   }
   .f-specs li:last-child{border-bottom:none}
   .f-specs svg{width:16px; height:16px; flex:none; color:var(--gold2)}
   .f-specs b{font-weight:800; letter-spacing:.1em; text-transform:uppercase; font-size:.74rem; color:var(--ink2-dim)}
   .f-photo{
+    width:100%; max-width:100%; min-width:0;
     border:1px solid rgba(160,125,44,.25); border-radius:.3rem;
     padding:0; overflow:hidden; line-height:0; position:relative;
     aspect-ratio:17/19; background:var(--photo); cursor:zoom-in;
@@ -457,22 +467,26 @@
     margin:0; text-align:center; color:#cbbfa5; font-size:.82rem; font-weight:600;
     padding:.4rem 1rem calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + .7rem);
   }
-  .f-photo img{width:100%; height:100%; object-fit:cover; object-position:center; display:block; margin:0 auto}
+  .f-photo img{width:100%; max-width:100%; height:100%; object-fit:cover; object-position:center; display:block; margin:0 auto}
   .f-notes-t{
     text-align:center; margin:1.15rem 0 .6rem; font-size:.74rem; font-weight:800;
     letter-spacing:.3em; text-transform:uppercase; color:var(--ink2-dim);
   }
-  .f-notes{display:flex; justify-content:space-between; gap:.4rem}
-  .f-note{flex:1; text-align:center}
+  .f-notes{display:flex; flex-wrap:wrap; justify-content:center; gap:.95rem .4rem; max-width:100%}
+  .f-note{
+    flex:0 1 calc((100% - (var(--note-cols,4) - 1) * .4rem) / var(--note-cols,4));
+    min-width:0; text-align:center;
+  }
   .f-note img{
     width:100%; max-width:86px; aspect-ratio:1/1; object-fit:cover; border-radius:50%;
     border:2px solid var(--gold2-soft); display:block; margin:0 auto;
   }
-  .f-note span{display:block; margin-top:.4rem; font-size:.74rem; font-weight:700; color:var(--ink2)}
+  .f-note > span{display:block; margin-top:.4rem; font-size:.74rem; font-weight:700; line-height:1.3; color:var(--ink2); overflow-wrap:break-word; hyphens:auto}
+  .f-note > span.f-note-dot{margin-top:0}
   .f-seals{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-top:1.7rem;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; margin-top:1.7rem;
   }
-  .f-seal{
+  .f-seal{min-width:0; overflow-wrap:break-word;
     border:1px solid var(--gold2-soft); background:rgba(255,255,255,.45);
     padding:.7rem .4rem .65rem; text-align:center;
   }
@@ -488,7 +502,7 @@
   @media (max-width:819px){ .f-right{order:-1} }
 
   .f-note-dot{
-    width:100%; max-width:86px; aspect-ratio:1/1; border-radius:50%;
+    width:100%; max-width:min(86px,100%); aspect-ratio:1/1; border-radius:50%;
     border:2px solid var(--gold2); display:flex; align-items:center; justify-content:center;
     margin:0 auto; font-family:"Marcellus",serif; font-size:1.85rem; line-height:1;
     color:var(--accent-ink); background:var(--accent);
@@ -1383,7 +1397,12 @@ function fichaHTML(p){
   }
   var readyBadge = isReady(p) ? '<div class="ready-badge">✓ Pronta entrega</div>' : '';
   var desc = p.desc || ("Perfume " + (GENDER[p.g] || "").toLowerCase() + " da " + p.brand + ((p.notes && p.notes.length) ? ", com notas de " + p.notes.join(", ").toLowerCase() + "." : "."));
-  var notesBlock = notes ? '<div class="f-notes-t">Cheira a</div><div class="f-notes">' + notes + "</div>" : "";
+  /* CHEIRA A: no máximo 5 círculos por linha. Perfume novo pode ter
+     muitas notas (o Al Noble Wazeer tem 15): sem quebrar em linhas, a
+     fileira estourava a largura da ficha no celular. --note-cols é
+     min(qtd,5), então os de 4 notas seguem idênticos aos originais. */
+  var noteCols = Math.max(1, Math.min((p.notes || []).length, 5));
+  var notesBlock = notes ? '<div class="f-notes-t">Cheira a</div><div class="f-notes" style="--note-cols:' + noteCols + '">' + notes + "</div>" : "";
   return '<div class="ficha"><div class="ficha-frame" style="--wm:url(\'' + esc(thumbOf(p)) + '\')">'
     + '<div class="f-brand">' + esc(p.brand) + '</div>'
     + '<div class="f-orn">' + F_ORn + "</div>"
