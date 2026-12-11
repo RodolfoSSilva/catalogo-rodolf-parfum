@@ -1065,8 +1065,17 @@ function thumbOf(p){
    Uma foto por nota — rosa, baunilha, bergamota etc. — cheira-<nota>.jpg
    no bucket catalogo-fotos do Supabase Storage. Se a foto da nota não
    carregar, a ficha mostra o medalhão com a inicial da nota (onerror
-   em fichaHTML), igual às notas que não têm foto. */
-var NOTE_SLUGS = ["rosa","frutas","baunilha","almiscar","frutas-vermelhas","caramelo","ambar","bergamota","pimenta-rosa","sandalo","especiarias","coco","madeiras","acafrao","morango","jasmim","tangerina","pera","manga","limao","maca","patchouli","lavanda","abacaxi","citricos","notas-aromaticas","pimenta","cacau","chocolate","pimenta-preta","tabaco","noz-moscada","oud"];
+   em fichaHTML), igual às notas que não têm foto.
+   IMPORTANTE: nota nova só ganha foto se o slug dela entrar nesta lista
+   (foi o que faltou nas 8 notas do Al Noble Wazeer: as fotos subiram
+   para o bucket, mas sem o slug aqui a ficha nem tentava carregá-las
+   e mostrava só a letra). Ao subir foto de nota nova: 1) enviar
+   cheira-<slug>.jpg para o bucket e 2) acrescentar o slug abaixo.
+   O "?v=2" na URL (em fichaHTML) força o navegador a buscar a foto
+   nova em vez de reusar o erro 404 guardado em cache de quando a
+   foto ainda não existia; se trocar uma foto já publicada, suba a
+   versão (v=3, v=4…) para furar o cache de novo. */
+var NOTE_SLUGS = ["rosa","frutas","baunilha","almiscar","frutas-vermelhas","caramelo","ambar","bergamota","pimenta-rosa","sandalo","especiarias","coco","madeiras","acafrao","morango","jasmim","tangerina","pera","manga","limao","maca","patchouli","lavanda","abacaxi","citricos","notas-aromaticas","pimenta","cacau","chocolate","pimenta-preta","tabaco","noz-moscada","oud","menta","laranja-amarga","zimbro","iris","chocolate-amargo","framboesa","cedro","vetiver"];
 function noteSlug(n){ return norm(n).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function fmt(v){ return "R$ " + v.toFixed(2).replace(".", ","); }
 function computedPromo(p){ return Math.round(p.price * 0.9 * 100) / 100; }
@@ -1372,7 +1381,7 @@ function fichaHTML(p){
   var notes = (p.notes || []).map(function(n){
     var slug = noteSlug(n);
     if(NOTE_SLUGS.indexOf(slug) !== -1){
-      return '<div class="f-note"><img src="' + STORAGE_BASE + 'cheira-' + slug + '.jpg" alt="Foto da nota de ' + esc(n) + '" loading="lazy" data-initial="' + esc(n.charAt(0)) + '" onerror="var d=document.createElement(\'span\');d.className=\'f-note-dot\';d.setAttribute(\'aria-hidden\',\'true\');d.textContent=this.getAttribute(\'data-initial\');this.parentNode.replaceChild(d,this);" /><span>' + esc(n) + "</span></div>";
+      return '<div class="f-note"><img src="' + STORAGE_BASE + 'cheira-' + slug + '.jpg?v=2" alt="Foto da nota de ' + esc(n) + '" loading="lazy" data-initial="' + esc(n.charAt(0)) + '" onerror="var d=document.createElement(\'span\');d.className=\'f-note-dot\';d.setAttribute(\'aria-hidden\',\'true\');d.textContent=this.getAttribute(\'data-initial\');this.parentNode.replaceChild(d,this);" /><span>' + esc(n) + "</span></div>";
     }
     return '<div class="f-note"><span class="f-note-dot" aria-hidden="true">' + esc(n.charAt(0)) + '</span><span>' + esc(n) + "</span></div>";
   }).join("");
