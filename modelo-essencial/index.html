@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bella Casa Utilidades — Catálogo (Modelo Essencial)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#faf6ef;color:#2b2118}
+header{background:linear-gradient(135deg,#7a4a21,#a86a32);color:#fff;text-align:center;padding:34px 20px}
+header h1{font-family:Georgia,serif;font-size:34px}
+header p{margin-top:6px;opacity:.9}
+.selo{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);padding:5px 14px;border-radius:999px;font-size:13px}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+input[type=search]{width:100%;padding:14px 18px;border:1.5px solid #d8c6a8;border-radius:999px;font-size:16px;background:#fff}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.filtros button{border:1.5px solid #a86a32;background:#fff;color:#7a4a21;padding:9px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+.filtros button.ativo{background:#a86a32;color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #eadfc8;border-radius:18px;overflow:hidden}
+.foto{height:150px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:52px;color:#fff}
+.info{padding:14px}
+.cat{font-size:12px;letter-spacing:2px;color:#a86a32;text-transform:uppercase}
+.nome{font-size:18px;font-weight:bold;margin:4px 0}
+.preco{font-size:20px;color:#7a4a21;font-weight:bold}
+.pedir{display:block;margin-top:10px;background:#25d366;color:#fff;text-align:center;text-decoration:none;padding:11px;border-radius:999px;font-weight:bold}
+footer{text-align:center;color:#8a755a;font-size:14px;padding:24px}
+</style></head><body>
+<header><h1>Bella Casa Utilidades</h1><p>Produtos para o seu lar, com pedido direto no WhatsApp</p>
+<span class="selo">Modelo Essencial · loja fictícia de demonstração</span></header>
+<main>
+<input type="search" id="busca" placeholder="Buscar produto...">
+<div class="filtros" id="filtros"></div>
+<div class="grade" id="grade"></div>
+</main>
+<footer>Catálogo de demonstração · RODOLF PARFUM</footer>
+<script>
+const WA='5511945794222';
+const produtos=[
+{n:'Jogo de Panelas 5 peças',c:'Cozinha',p:349.99,cor:'#b5651d'},
+{n:'Air Fryer 5L',c:'Cozinha',p:429.99,cor:'#8a4b2a'},
+{n:'Jogo de Cama Queen',c:'Quarto',p:189.99,cor:'#7a6a9b'},
+{n:'Edredom Casal',c:'Quarto',p:159.99,cor:'#5b7a99'},
+{n:'Toalha de Banho Felpuda',c:'Banho',p:49.99,cor:'#4a8a7a'},
+{n:'Kit Banheiro 4 peças',c:'Banho',p:89.99,cor:'#3f7a8a'},
+{n:'Luminária de Mesa',c:'Decoração',p:119.99,cor:'#c9a24b'},
+{n:'Quadro Decorativo',c:'Decoração',p:79.99,cor:'#9b5b7a'},
+{n:'Organizador de Gaveta',c:'Organização',p:39.99,cor:'#6a8a4a'},
+{n:'Caixa Organizadora 30L',c:'Organização',p:69.99,cor:'#4a6a8a'},
+{n:'Liquidificador 900W',c:'Cozinha',p:249.99,cor:'#a83a32'},
+{n:'Travesseiro Nasa',c:'Quarto',p:99.99,cor:'#7a7a9b'}];
+let cat='Todos';
+const cats=['Todos',...new Set(produtos.map(p=>p.c))];
+const fEl=document.getElementById('filtros');
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c==='Todos')b.className='ativo';
+b.onclick=()=>{cat=c;[...fEl.children].forEach(x=>x.classList.toggle('ativo',x===b));render()};fEl.appendChild(b)});
+const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
+function render(){
+ const q=document.getElementById('busca').value.toLowerCase();
+ document.getElementById('grade').innerHTML=produtos
+ .filter(p=>(cat==='Todos'||p.c===cat)&&p.n.toLowerCase().includes(q))
+ .map(p=>`<div class="card"><div class="foto" style="background:${p.cor}">${p.n[0]}</div>
+ <div class="info"><div class="cat">${p.c}</div><div class="nome">${p.n}</div>
+ <div class="preco">${fmt(p.p)}</div>
+ <a class="pedir" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Quero pedir: '+p.n+' ('+fmt(p.p)+')')}" target="_blank">Pedir no WhatsApp</a>
+ </div></div>`).join('')||'<p>Nenhum produto encontrado.</p>';
+}
+document.getElementById('busca').oninput=render;render();
+</script></body></html>
