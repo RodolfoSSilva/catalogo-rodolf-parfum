@@ -624,13 +624,6 @@
   .np-form .np-intro{margin:.4rem 0 0; color:var(--ink-dim); font-size:.9rem; line-height:1.55}
   .np-grid{display:grid; grid-template-columns:1fr; gap:.75rem; margin-top:.9rem}
   @media (min-width:680px){ .np-grid{grid-template-columns:1fr 1fr} .np-wide{grid-column:1 / -1} }
-  .np-form .admin-field select,.np-form .admin-field textarea{
-    width:100%; padding:.6rem .7rem; border-radius:.6rem; min-height:2.75rem;
-    border:1px solid var(--line); background:var(--bg); color:var(--ink);
-    font-size:1rem; font-weight:600; outline:none; font-family:inherit;
-  }
-  .np-form .admin-field textarea{min-height:4.5rem; resize:vertical; line-height:1.45}
-  .np-form .admin-field select:focus,.np-form .admin-field textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px var(--chip)}
   .np-promo-out{display:flex; align-items:center; min-height:2.75rem; padding:.6rem .7rem; border-radius:.6rem; border:1px dashed rgba(201,162,75,.55); color:var(--gold); font-weight:800; font-size:1rem}
   .np-foto-preview{margin-top:.55rem; max-width:180px; border-radius:.7rem; border:1px solid var(--line); display:block}
   .np-foto-preview[hidden]{display:none}
@@ -777,24 +770,12 @@
            da validação. Só aparece logado. -->
       <form class="np-form" id="npForm" hidden>
         <h3>Novo perfume</h3>
-        <p class="np-intro">Preencha as informações e anexe a foto do fornecedor. Ao tocar em <b>Criar</b>, o pedido fica em andamento: a foto é tratada no padrão do catálogo e você valida antes de publicar.</p>
-        <p class="np-intro">Não sabe a marca, as notas ou o tamanho? Deixe em branco — a gente pesquisa e completa para você validar antes de publicar.</p>
+        <p class="np-intro">Preencha o nome e o preço e anexe a foto do fornecedor. Ao tocar em <b>Criar</b>, o pedido fica em andamento: o restante é pesquisado e completado, a foto é tratada no padrão do catálogo e você valida antes de publicar.</p>
         <div class="np-grid">
           <label class="admin-field"><span>Nome do perfume *</span><input type="text" id="npNome" autocomplete="off" placeholder="Ex.: Yara" /></label>
-          <label class="admin-field"><span>Marca</span><input type="text" id="npMarca" autocomplete="off" placeholder="Ex.: Lattafa" /></label>
-          <label class="admin-field"><span>Gênero</span>
-            <select id="npGenero">
-              <option value="">Não sei — deixar em branco</option>
-              <option value="Feminino">Feminino</option>
-              <option value="Masculino">Masculino</option>
-              <option value="Unissex">Unissex</option>
-            </select>
-          </label>
-          <label class="admin-field"><span>Conteúdo (ml)</span><input type="number" id="npConteudo" inputmode="numeric" min="1" step="1" placeholder="Ex.: 100" /></label>
           <label class="admin-field"><span>Preço normal (R$) *</span><input type="number" id="npPreco" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 299,99" /></label>
           <label class="admin-field"><span>Desconto (%)</span><input type="number" id="npDesconto" inputmode="decimal" min="0" max="99" step="0.1" placeholder="Ex.: 10" /></label>
           <div class="admin-field"><span>Preço promocional</span><div class="np-promo-out" id="npPromoOut">Sem promoção</div></div>
-          <label class="admin-field np-wide"><span>Notas</span><textarea id="npNotas" placeholder="Ex.: Rosa, frutas vermelhas, baunilha e almíscar"></textarea></label>
           <label class="admin-field np-wide"><span>Foto do fornecedor *</span><input type="file" id="npFoto" accept="image/*" /></label>
         </div>
         <img class="np-foto-preview" id="npFotoPreview" alt="Pré-visualização da foto do fornecedor" hidden />
@@ -1999,8 +1980,8 @@ adminList.addEventListener("click", function(e){
 });
 
 /* ---------- NOVO PERFUME (pedido com foto do fornecedor) ----------
-   Só logado. Obrigatórios: nome, preço normal e foto. Marca, gênero,
-   conteúdo e notas são opcionais — em branco, são pesquisados e
+   Só logado. O dono preenche só nome, preço (com desconto opcional)
+   e foto; marca, gênero, conteúdo e notas são pesquisados e
    completados antes da publicação. O botão Criar sobe a foto para
    pendentes/ no bucket catalogo-fotos e grava o pedido em
    catalogo_pendentes com status "aguardando"; a foto tratada e a
@@ -2008,13 +1989,9 @@ adminList.addEventListener("click", function(e){
 var npForm = document.getElementById("npForm");
 var npOpenBtn = document.getElementById("npOpenBtn");
 var npNome = document.getElementById("npNome");
-var npMarca = document.getElementById("npMarca");
-var npGenero = document.getElementById("npGenero");
-var npConteudo = document.getElementById("npConteudo");
 var npPreco = document.getElementById("npPreco");
 var npDesconto = document.getElementById("npDesconto");
 var npPromoOut = document.getElementById("npPromoOut");
-var npNotas = document.getElementById("npNotas");
 var npFoto = document.getElementById("npFoto");
 var npFotoPreview = document.getElementById("npFotoPreview");
 var npMsg = document.getElementById("npMsg");
@@ -2083,19 +2060,14 @@ if(npForm) npForm.addEventListener("submit", function(e){
   e.preventDefault();
   if(!sbAccessToken){ showNpMsg("err", "Faça login novamente para enviar o pedido."); updateAdminAuthUI(); return; }
   var nome = npNome ? String(npNome.value || "").trim() : "";
-  var marca = npMarca ? String(npMarca.value || "").trim() : "";
-  var genero = npGenero ? String(npGenero.value || "").trim() : "";
-  var notas = npNotas ? String(npNotas.value || "").trim() : "";
   var preco = npNumber(npPreco);
   var desconto = npNumber(npDesconto);
-  var conteudo = npNumber(npConteudo);
   var file = npFoto && npFoto.files ? npFoto.files[0] : null;
   if(!nome){ showNpMsg("err", "Preencha o nome do perfume."); if(npNome) npNome.focus(); return; }
   if(preco === null || preco <= 0){ showNpMsg("err", "Preencha o preço normal (maior que zero)."); if(npPreco) npPreco.focus(); return; }
   if(!file){ showNpMsg("err", "Anexe a foto do fornecedor."); if(npFoto) npFoto.focus(); return; }
   if(file.type && file.type.indexOf("image/") !== 0){ showNpMsg("err", "O anexo precisa ser uma imagem (a foto do fornecedor)."); return; }
   if(desconto !== null && (desconto <= 0 || desconto >= 100)){ showNpMsg("err", "O desconto precisa ser maior que 0% e menor que 100% — ou deixe em branco."); return; }
-  if(conteudo !== null && conteudo <= 0){ showNpMsg("err", "O conteúdo (ml) precisa ser maior que zero — ou deixe em branco."); return; }
   preco = Math.round(preco * 100) / 100;
 
   var slug = norm(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "perfume";
@@ -2120,19 +2092,16 @@ if(npForm) npForm.addEventListener("submit", function(e){
     body: file
   }).then(function(res){
     if(!res.ok) return sbErrorText(res).then(function(m){ throw new Error("upload: " + m); });
-    /* Opcionais em branco são omitidos: ficam para serem pesquisados
-       e completados antes da publicação. */
+    /* Marca, gênero, conteúdo e notas não são pedidos no formulário:
+       vão vazios (omitidos) e são pesquisados e completados antes
+       da publicação. */
     var body = {
       nome: nome,
       preco: preco,
       foto_fornecedor_url: publicUrl,
       status: "aguardando"
     };
-    if(marca) body.marca = marca;
-    if(genero) body.genero = genero;
-    if(conteudo !== null) body.conteudo_ml = Math.round(conteudo);
     if(desconto !== null) body.desconto_percentual = desconto;
-    if(notas) body.notas = notas;
     return fetch(SB_BASE + "/rest/v1/catalogo_pendentes", {
       method: "POST",
       headers: {
