@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bella Casa Utilidades — Catálogo (Modelo Completo)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#faf6ef;color:#2b2118}
+header{background:linear-gradient(135deg,#7a4a21,#a86a32);color:#fff;text-align:center;padding:34px 20px}
+header h1{font-family:Georgia,serif;font-size:34px}
+header p{margin-top:6px;opacity:.9}
+.selo{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);padding:5px 14px;border-radius:999px;font-size:13px}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+input[type=search]{width:100%;padding:14px 18px;border:1.5px solid #d8c6a8;border-radius:999px;font-size:16px;background:#fff}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.filtros button{border:1.5px solid #a86a32;background:#fff;color:#7a4a21;padding:9px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+.filtros button.ativo{background:#a86a32;color:#fff}
+.filtros button.pronta{border-color:#1d9e62;color:#147a4a}
+.filtros button.pronta.ativo{background:#1d9e62;color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #eadfc8;border-radius:18px;overflow:hidden;cursor:pointer;position:relative}
+.foto{height:150px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:52px;color:#fff;position:relative}
+.badge{position:absolute;top:10px;font-size:12px;font-weight:bold;padding:4px 10px;border-radius:999px;color:#fff}
+.badge.promo{right:10px;background:#c0392b}
+.badge.pronta{left:10px;background:#1d9e62}
+.info{padding:14px}
+.cat{font-size:12px;letter-spacing:2px;color:#a86a32;text-transform:uppercase}
+.nome{font-size:18px;font-weight:bold;margin:4px 0}
+.de{color:#999;text-decoration:line-through;font-size:15px}
+.preco{font-size:20px;color:#7a4a21;font-weight:bold}
+.pedir{display:block;margin-top:10px;background:#25d366;color:#fff;text-align:center;text-decoration:none;padding:11px;border-radius:999px;font-weight:bold}
+.voltar{background:none;border:none;color:#a86a32;font-size:16px;cursor:pointer;margin-bottom:14px}
+.detalhe .foto{height:280px;border-radius:18px;font-size:96px}
+.detalhe h2{font-family:Georgia,serif;font-size:30px;margin:16px 0 6px}
+.desc{color:#5a4a38;line-height:1.6;margin:10px 0}
+footer{text-align:center;color:#8a755a;font-size:14px;padding:24px}
+.adminbtn{display:block;margin:26px auto 0;background:#2b2118;color:#e8c87a;border:none;padding:13px 26px;border-radius:999px;font-size:15px;cursor:pointer}
+.linha-admin{background:#fff;border:1px solid #eadfc8;border-radius:14px;padding:14px;margin-bottom:12px}
+.linha-admin b{display:block;margin-bottom:10px}
+.campos{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.campos label{font-size:12px;color:#8a755a;display:flex;flex-direction:column;gap:4px}
+.campos input{width:110px;padding:9px;border:1.5px solid #d8c6a8;border-radius:10px;font-size:15px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px}
+.aviso{background:#fff3cd;border:1px solid #e8c87a;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+</style></head><body>
+<header><h1 id="logo">Bella Casa Utilidades</h1><p>Produtos para o seu lar, com pedido direto no WhatsApp</p>
+<span class="selo">Modelo Completo · loja fictícia de demonstração</span></header>
+<main id="app"></main>
+<footer>Catálogo de demonstração · RODOLF PARFUM</footer>
+<script>
+const WA='5511945794222';
+let produtos=[
+{n:'Jogo de Panelas 5 peças',c:'Cozinha',p:349.99,promo:15,pronta:true,cor:'#b5651d',d:'Antiaderente, tampas de vidro e cabos que não esquentam.'},
+{n:'Air Fryer 5L',c:'Cozinha',p:429.99,promo:0,pronta:true,cor:'#8a4b2a',d:'Cesta grande para a família toda, timer e controle de temperatura.'},
+{n:'Jogo de Cama Queen',c:'Quarto',p:189.99,promo:20,pronta:false,cor:'#7a6a9b',d:'4 peças em microfibra macia, não amassa e seca rápido.'},
+{n:'Edredom Casal',c:'Quarto',p:159.99,promo:0,pronta:true,cor:'#5b7a99',d:'Dupla face, enchimento siliconado, ideal para o inverno.'},
+{n:'Toalha de Banho Felpuda',c:'Banho',p:49.99,promo:10,pronta:true,cor:'#4a8a7a',d:'100% algodão, alta absorção e toque macio.'},
+{n:'Kit Banheiro 4 peças',c:'Banho',p:89.99,promo:0,pronta:false,cor:'#3f7a8a',d:'Saboneteira, porta-escova, copo e bandeja em cerâmica.'},
+{n:'Luminária de Mesa',c:'Decoração',p:119.99,promo:25,pronta:true,cor:'#c9a24b',d:'Luz quente regulável, perfeita para cabeceira e escritório.'},
+{n:'Quadro Decorativo',c:'Decoração',p:79.99,promo:0,pronta:false,cor:'#9b5b7a',d:'Moldura de madeira e impressão de alta qualidade.'},
+{n:'Organizador de Gaveta',c:'Organização',p:39.99,promo:0,pronta:true,cor:'#6a8a4a',d:'Divisórias ajustáveis para roupas e acessórios.'},
+{n:'Caixa Organizadora 30L',c:'Organização',p:69.99,promo:15,pronta:true,cor:'#4a6a8a',d:'Com tampa e travas, empilhável.'},
+{n:'Liquidificador 900W',c:'Cozinha',p:249.99,promo:0,pronta:false,cor:'#a83a32',d:'Copo de 2,2L e 12 velocidades com pulsar.'},
+{n:'Travesseiro Nasa',c:'Quarto',p:99.99,promo:30,pronta:true,cor:'#7a7a9b',d:'Espuma viscoelástica que se molda ao pescoço.'}];
+let cat='Todos',soPronta=false,busca='';
+const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
+const precoFinal=p=>p.promo>0?Math.round(p.p*(1-p.promo/100)*100)/100:p.p;
+const app=document.getElementById('app');
+function grade(){
+ const cats=['Todos',...new Set(produtos.map(p=>p.c))];
+ app.innerHTML=`<input type="search" id="busca" placeholder="Buscar produto..." value="${busca}">
+ <div class="filtros">${cats.map(c=>`<button class="${c===cat?'ativo':''}" onclick="cat='${c}';grade()">${c}</button>`).join('')}
+ <button class="pronta ${soPronta?'ativo':''}" onclick="soPronta=!soPronta;grade()">✓ Pronta entrega</button></div>
+ <div class="grade">${produtos.map((p,i)=>({p,i}))
+ .filter(({p})=>(cat==='Todos'||p.c===cat)&&(!soPronta||p.pronta)&&p.n.toLowerCase().includes(busca.toLowerCase()))
+ .map(({p,i})=>`<div class="card" onclick="detalhe(${i})">
+ <div class="foto" style="background:${p.cor}">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;display:block">`:p.n[0]}
+ ${p.pronta?'<span class="badge pronta">✓ Pronta entrega</span>':''}
+ ${p.promo>0?`<span class="badge promo">-${p.promo}%</span>`:''}</div>
+ <div class="info"><div class="cat">${p.c}</div><div class="nome">${p.n}</div>
+ ${p.promo>0?`<span class="de">${fmt(p.p)}</span> `:''}<span class="preco">${fmt(precoFinal(p))}</span>
+ </div></div>`).join('')||'<p>Nenhum produto encontrado.</p>'}</div>
+ <button class="adminbtn" onclick="admin()">🔒 Área do lojista (demonstração)</button>`;
+ document.getElementById('busca').oninput=e=>{busca=e.target.value;const v=e.target.value;grade();const b=document.getElementById('busca');b.focus();b.setSelectionRange(v.length,v.length)};
+}
+function detalhe(i){
+ const p=produtos[i];
+ app.innerHTML=`<div class="detalhe"><button class="voltar" onclick="grade()">← Voltar</button>
+ <div class="foto" style="background:${p.cor}">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;display:block">`:p.n[0]}
+ ${p.pronta?'<span class="badge pronta">✓ Pronta entrega</span>':''}
+ ${p.promo>0?`<span class="badge promo">Promoção · ${p.promo}% OFF</span>`:''}</div>
+ <div class="cat" style="margin-top:16px">${p.c}</div><h2>${p.n}</h2>
+ <p class="desc">${p.d}</p>
+ ${p.promo>0?`<span class="de">${fmt(p.p)}</span> `:''}<span class="preco" style="font-size:28px">${fmt(precoFinal(p))}</span>
+ <a class="pedir" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Quero pedir: '+p.n+' ('+fmt(precoFinal(p))+')')}" target="_blank">Pedir no WhatsApp</a>
+ </div>`;
+ window.scrollTo(0,0);
+}
+let fotoNova='';
+function novoProduto(){
+ const nome=document.getElementById('npNome').value.trim();
+ const preco=parseFloat(document.getElementById('npPreco').value);
+ const desc=parseFloat(document.getElementById('npDesc').value)||0;
+ if(!nome||!(preco>0)){alert('Preencha nome e preço do produto.');return}
+ produtos.unshift({n:nome,c:'Novidades',p:preco,promo:desc,pronta:false,cor:'#8a6a3a',img:fotoNova,d:'Produto cadastrado pelo painel do lojista.'});
+ fotoNova='';admin();
+ alert('Produto criado! Na demonstração ele já entra no catálogo. No catálogo real, o pedido fica "em andamento" até a foto ser tratada e você validar.');
+}
+function admin(){
+ app.innerHTML=`<button class="voltar" onclick="grade()">← Voltar ao catálogo</button>
+ <div class="linha-admin"><b>＋ Novo produto</b>
+ <div class="aviso" style="margin:0 0 12px">Cadastre um produto novo só com nome, preço e foto. No catálogo real, a descrição é completada para você e o produto entra após sua validação.</div>
+ <div class="campos">
+ <label>Nome do produto<input type="text" id="npNome" placeholder="Ex.: Jogo de Panelas 5 peças"></label>
+ <label>Preço normal (R$)<input type="number" step="0.01" id="npPreco" placeholder="0,00"></label>
+ <label>Desconto (%)<input type="number" min="0" max="90" id="npDesc" value="0"></label>
+ <label>Foto do produto<input type="file" accept="image/*" onchange="fotoNova=this.files[0]?URL.createObjectURL(this.files[0]):'';document.getElementById('npPrev').src=fotoNova;document.getElementById('npPrev').style.display=fotoNova?'block':'none'"></label>
+ </div>
+ <img id="npPrev" style="display:none;max-width:160px;border-radius:12px;margin-top:12px">
+ <button class="adminbtn" style="margin:16px 0 0" onclick="novoProduto()">Criar produto</button></div>
+ <div class="aviso">Demonstração do painel do lojista: altere preço, desconto (%) e pronta entrega e veja o catálogo mudar na hora. No catálogo real, o acesso é com login e as alterações ficam salvas.</div>
+ ${produtos.map((p,i)=>`<div class="linha-admin"><b>${p.n}</b><div class="campos">
+ <label>Preço normal (R$)<input type="number" step="0.01" value="${p.p}" onchange="produtos[${i}].p=parseFloat(this.value)||0;admin()"></label>
+ <label>Desconto (%)<input type="number" min="0" max="90" value="${p.promo}" onchange="produtos[${i}].promo=parseFloat(this.value)||0;admin()"></label>
+ <label>Promocional<input type="text" value="${fmt(precoFinal(p))}" disabled></label>
+ <label class="toggle"><input type="checkbox" ${p.pronta?'checked':''} onchange="produtos[${i}].pronta=this.checked"> Pronta entrega</label>
+ </div></div>`).join('')}`;
+ window.scrollTo(0,0);
+}
+grade();
+</script></body></html>
