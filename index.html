@@ -213,42 +213,42 @@
   @media (max-width:420px){ .badge-ready{font-size:.55rem; padding:.24rem .45rem; letter-spacing:.04em} }
   /* Ficha (detalhe): os mesmos selos do cartão, sobre a foto e nos
      mesmos cantos — gênero no topo esquerdo, promoção no topo
-     direito e pronta entrega embaixo, à esquerda. Bem maiores e
-     mais visíveis que nos cartões (fonte ~50% maior, mais respiro,
-     borda grossa, fundo quase opaco e sombra forte), porque é aqui
-     que o cliente decide. O tamanho acompanha a largura da tela
-     (vw) para caber sem se tocar nem estourar em 390px e 360px —
-     inclusive o par mais largo, MASCULINO + PROMOÇÃO. */
+     direito e pronta entrega embaixo, à esquerda. Meio-termo de
+     tamanho: maiores e mais visíveis que nos cartões (~.8rem no
+     celular, fundo quase opaco, borda e sombra para destacar sobre
+     a foto), sem dominar a imagem. O tamanho acompanha a largura
+     da tela (vw) para caber sem se tocar nem estourar em 390px e
+     360px — inclusive o par mais largo, MASCULINO + PROMOÇÃO. */
   .f-photo .badge,
   .f-photo .badge-promo{
-    top:.7rem; z-index:2; pointer-events:none; white-space:nowrap;
-    font-size:clamp(.82rem,4.2vw,1.05rem); font-weight:800; line-height:1.1;
-    letter-spacing:.06em; padding:.55rem .95rem; border-width:2px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45);
+    top:.65rem; z-index:2; pointer-events:none; white-space:nowrap;
+    font-size:clamp(.72rem,3.3vw,.88rem); font-weight:800; line-height:1.1;
+    letter-spacing:.06em; padding:.4rem .7rem; border-width:1.5px;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
     text-shadow:0 1px 3px rgba(0,0,0,.45);
   }
-  .f-photo .badge{left:.7rem; background:rgba(10,8,4,.95); color:#f2d98c; border-color:rgba(236,210,138,.85)}
+  .f-photo .badge{left:.65rem; background:rgba(10,8,4,.95); color:#f2d98c; border-color:rgba(236,210,138,.85)}
   .f-photo .badge.f{background:rgba(96,14,52,.95); color:#fff; border-color:rgba(255,170,210,.8)}
   .f-photo .badge.u{background:rgba(5,74,66,.95); color:#fff; border-color:rgba(110,235,205,.8)}
   .f-photo .badge-promo{
-    right:.7rem;
+    right:.65rem;
     background:linear-gradient(180deg,#e8262a,#a31621);
     border-color:rgba(255,226,160,.9);
-    box-shadow:0 6px 20px rgba(163,22,33,.6);
+    box-shadow:0 4px 14px rgba(163,22,33,.55);
   }
   .f-photo .badge-ready{
-    left:.7rem; bottom:.7rem;
-    font-size:clamp(.8rem,4vw,1rem); line-height:1.1;
-    letter-spacing:.05em; padding:.55rem .95rem; border-width:2px;
+    left:.65rem; bottom:.65rem;
+    font-size:clamp(.70rem,3.15vw,.85rem); line-height:1.1;
+    letter-spacing:.05em; padding:.4rem .7rem; border-width:1.5px;
     background:linear-gradient(180deg,#0dbd84,#047857);
     border-color:rgba(190,255,228,.85);
-    box-shadow:0 6px 20px rgba(4,120,87,.6);
+    box-shadow:0 4px 14px rgba(4,120,87,.55);
   }
   @media (max-width:600px){
-    /* Com o selo de pronta entrega grande embaixo à esquerda, ele e o
+    /* Com o selo de pronta entrega embaixo à esquerda, ele e o
        "Toque para ampliar" não cabem lado a lado no celular: o aviso
        sobe uma linha, continuando à direita, sem cobrir o selo. */
-    .f-photo:has(.badge-ready) .zoom-tip{bottom:3.6rem; right:.7rem}
+    .f-photo:has(.badge-ready) .zoom-tip{bottom:2.75rem; right:.65rem}
   }
   .card .body{padding:.85rem .9rem 1rem; display:flex; flex-direction:column; gap:.45rem; flex:1}
   .card .brand{font-size:.68rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--gold)}
